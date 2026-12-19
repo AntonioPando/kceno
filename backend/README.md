@@ -45,6 +45,61 @@ Ejemplo de respuesta de registro o login:
 
 Los errores siguen el formato `application/problem+json`. Los de validación incluyen `errores` con el mensaje de cada campo.
 
+## Despensa
+
+Todas las rutas necesitan token y solo ven o cambian los datos del usuario que ha iniciado sesión. Pedir un id de otro usuario devuelve `404`, igual que uno que no existe.
+
+### Catálogos
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `GET` | `/api/unidades` | Unidades de medida (`g`, `kg`, `ml`, `l`, `ud`, `paq`) |
+| `GET` | `/api/categorias` | Categorías de alimentos |
+| `GET` | `/api/productos?q=leche` | Productos del catálogo común y propios del usuario (`propio: true`), filtrados por nombre. Máximo 50 |
+
+### Ubicaciones
+
+Al registrarse, cada usuario recibe Despensa, Nevera y Congelador. Los tipos son `DESPENSA`, `NEVERA`, `CONGELADOR` y `OTRO`.
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `GET` | `/api/ubicaciones` | Lista sus ubicaciones |
+| `POST` | `/api/ubicaciones` | Crea una (`nombre`, `tipo`). `409` si ya tiene una con ese nombre |
+| `PUT` | `/api/ubicaciones/{id}` | Cambia nombre y tipo |
+| `DELETE` | `/api/ubicaciones/{id}` | La borra. Sus existencias se quedan sin ubicación |
+
+### Existencias
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `GET` | `/api/existencias` | Lista sus alimentos, los que caducan antes primero y los que no tienen fecha al final. Filtros opcionales: `ubicacionId`, `tipoUbicacion`, `caducaAntesDe` (`AAAA-MM-DD`, incluido) y `q` (nombre del producto) |
+| `GET` | `/api/existencias/{id}` | Un alimento |
+| `POST` | `/api/existencias` | Añade un alimento. Devuelve `201` |
+| `PUT` | `/api/existencias/{id}` | Lo reemplaza entero con los datos enviados |
+| `DELETE` | `/api/existencias/{id}` | Lo borra. Devuelve `204` |
+
+Cuerpo de `POST` y `PUT`:
+
+```json
+{
+  "nombreProducto": "Leche entera",
+  "cantidad": 2,
+  "unidadId": 4,
+  "ubicacionId": 2,
+  "fechaCaducidad": "2027-01-10",
+  "fechaCompra": "2026-12-19",
+  "abierto": false,
+  "notas": "La de oferta"
+}
+```
+
+- El producto va en `productoId` o en `nombreProducto`, uno de los dos. Con el nombre se busca, sin distinguir mayúsculas, entre sus productos y los del catálogo común; si no existe se crea como producto propio, en la categoría `categoriaId` si se indica.
+- `cantidad` es obligatoria y no puede ser negativa (hasta 2 decimales).
+- Sin `unidadId` se usa la unidad por defecto del producto; si no la tiene, `400`.
+- `ubicacionId`, las fechas, `abierto` (por defecto `false`) y `notas` son opcionales.
+
+La respuesta incluye el producto (con su categoría), la unidad y la ubicación completas, además de `createdAt` y `updatedAt`.
+
 ## Estructura
 
 ```

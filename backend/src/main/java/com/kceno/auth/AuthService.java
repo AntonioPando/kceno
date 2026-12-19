@@ -1,5 +1,6 @@
 package com.kceno.auth;
 
+import com.kceno.inventario.UbicacionService;
 import com.kceno.usuario.Usuario;
 import com.kceno.usuario.UsuarioRepository;
 import com.kceno.usuario.UsuarioResponse;
@@ -19,9 +20,12 @@ public class AuthService {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
+    private final UbicacionService ubicaciones;
 
-    public AuthService(UsuarioRepository usuarios, PasswordEncoder passwordEncoder, TokenService tokenService) {
+    public AuthService(UsuarioRepository usuarios, PasswordEncoder passwordEncoder, TokenService tokenService,
+                       UbicacionService ubicaciones) {
         this.usuarios = usuarios;
+        this.ubicaciones = ubicaciones;
         this.passwordEncoder = passwordEncoder;
         this.tokenService = tokenService;
         this.hashFicticio = passwordEncoder.encode("kceno-hash-ficticio");
@@ -43,6 +47,7 @@ public class AuthService {
             // Dos registros simultáneos con el mismo email: la clave única de la tabla decide.
             throw new EmailYaRegistradoException(email);
         }
+        ubicaciones.crearPorDefecto(usuario);
         return respuesta(usuario);
     }
 
