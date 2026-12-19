@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: kceno-backend
+  datasource:
+    url: ${KCENO_DB_URL:jdbc:mysql://localhost:3306/kceno}
+    username: ${KCENO_DB_USER:kceno}
+    password: ${KCENO_DB_PASSWORD:kceno}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+
+server:
+  port: ${PORT:8080}
+
+kceno:
+  jwt:
+    # Clave HMAC de al menos 32 caracteres. En producción se pasa siempre por variable de entorno.
+    secret: ${KCENO_JWT_SECRET:cambia-esta-clave-en-produccion-0123456789}
+    duracion: ${KCENO_JWT_DURACION:24h}
+  cors:
+    origenes-permitidos: ${KCENO_CORS_ORIGENES:http://localhost:4200}

@@ -2,7 +2,7 @@
 
 Esquema MySQL 8 (InnoDB, utf8mb4) para Kceno. Cada usuario tiene su propia despensa: ubicaciones, existencias, productos propios, recomendaciones de IA y listas de la compra cuelgan de `usuario`.
 
-El script completo está en [`schema.sql`](schema.sql). Está pensado para usarse como primera migración de Flyway (`V1__esquema_inicial.sql`) cuando exista el backend de Spring Boot.
+El script completo está en [`schema.sql`](schema.sql). El backend lo aplica como primera migración de Flyway en [`backend/src/main/resources/db/migration/V1__esquema_inicial.sql`](../backend/src/main/resources/db/migration/V1__esquema_inicial.sql). A partir de ahora, los cambios de esquema van en migraciones nuevas dentro del backend.
 
 ## Diagrama entidad-relación
 
