@@ -1,0 +1,10 @@
+# Variables de entorno con credenciales
+.env
+
+# Backend (Maven)
+backend/target/
+
+# Frontend (Angular)
+node_modules/
+dist/
+.angular/
