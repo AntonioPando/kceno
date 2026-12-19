@@ -100,6 +100,66 @@ Cuerpo de `POST` y `PUT`:
 
 La respuesta incluye el producto (con su categoría), la unidad y la ubicación completas, además de `createdAt` y `updatedAt`.
 
+## Lista de la compra
+
+Igual que la despensa, todas las rutas necesitan token y solo ven o cambian las listas del usuario. Un id de otro usuario, o un item que no es de esa lista, devuelve `404`.
+
+### Listas
+
+Los estados son `ACTIVA`, `COMPLETADA` y `ARCHIVADA`.
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `GET` | `/api/listas-compra` | Sus listas con sus items, las más recientes primero. Filtro opcional: `estado` |
+| `GET` | `/api/listas-compra/{id}` | Una lista con sus items |
+| `POST` | `/api/listas-compra` | Crea una (`nombre`). Devuelve `201` |
+| `PUT` | `/api/listas-compra/{id}` | Cambia el `nombre` y, si se envía, el `estado`. Al pasar a `COMPLETADA` se rellena `completadaAt` |
+| `DELETE` | `/api/listas-compra/{id}` | La borra con todos sus items. Devuelve `204` |
+
+En la respuesta, `items` lleva primero lo que falta por comprar y después lo comprado, y `totalItems` e `itemsComprados` sirven para mostrar el progreso.
+
+### Items
+
+| Método | Ruta | Qué hace |
+| --- | --- | --- |
+| `POST` | `/api/listas-compra/{id}/items` | Añade un item. Devuelve `201` |
+| `PUT` | `/api/listas-compra/{id}/items/{itemId}` | Lo reemplaza con los datos enviados |
+| `PUT` | `/api/listas-compra/{id}/items/{itemId}/comprado` | Lo marca o desmarca como comprado: `{"comprado": true}` |
+| `DELETE` | `/api/listas-compra/{id}/items/{itemId}` | Lo quita de la lista. Devuelve `204` |
+
+Cuerpo de `POST` y `PUT`:
+
+```json
+{ "nombre": "Leche", "productoId": null, "cantidad": 6, "unidadId": 4, "comprado": false }
+```
+
+- Hace falta `productoId` o `nombre`. Con el producto, el nombre por defecto es el suyo. Con solo el nombre, el item se enlaza al producto que el usuario ya ve con ese nombre (suyo o del catálogo común), si lo hay; si no, se queda como texto libre.
+- `cantidad` (mayor que cero) y `unidadId` son opcionales. Sin unidad se usa la del producto, si tiene.
+- `comprado` solo se tiene en cuenta en el `PUT`; si falta, no cambia.
+
+### Pasar lo comprado a la despensa
+
+`POST /api/listas-compra/{id}/pasar-a-despensa` crea una existencia por cada item comprado y lo quita de la lista. El cuerpo es opcional:
+
+```json
+{
+  "ubicacionId": 1,
+  "items": [
+    { "itemId": 7, "ubicacionId": 2, "fechaCaducidad": "2027-01-15" },
+    { "itemId": 8 }
+  ]
+}
+```
+
+- Sin `items` pasan todos los marcados como comprados. Si se indican, todos tienen que estar comprados (`400` si no). Si no hay nada comprado, `400`.
+- `ubicacionId` es la ubicación por defecto y cada item puede llevar la suya y su `fechaCaducidad`. Sin ubicación, la existencia queda sin ubicación.
+- La fecha de compra es la de hoy. Un item sin cantidad entra como 1, y uno sin unidad usa la de su producto o, si no tiene, unidades (`ud`).
+- Un item sin producto pasa por su nombre: se usa el producto que el usuario ve con ese nombre o se crea uno propio, como al añadir a la despensa.
+- Es todo o nada: si algo falla (por ejemplo, una ubicación que no es suya), no se pasa ningún item.
+- Si la lista estaba `ACTIVA` y se queda vacía, pasa a `COMPLETADA`.
+
+La respuesta trae la lista tal como queda y las existencias creadas: `{"lista": {...}, "existencias": [...]}`.
+
 ## Estructura
 
 ```
@@ -114,7 +174,7 @@ com.kceno
 └── common         gestión de errores de la API
 ```
 
-Cada tabla de [`database/schema.sql`](../database/schema.sql) tiene su entidad JPA. Las APIs de despensa, recomendaciones y lista de la compra se añadirán sobre estas entidades.
+Cada tabla de [`database/schema.sql`](../database/schema.sql) tiene su entidad JPA. La API de recomendaciones se añadirá sobre estas entidades.
 
 ## Tests
 
