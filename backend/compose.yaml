@@ -4,8 +4,8 @@ services:
     image: mysql:8.4
     environment:
       MYSQL_DATABASE: kceno
-      MYSQL_USER: kceno
-      MYSQL_PASSWORD: kceno
+      MYSQL_USER: root
+      MYSQL_PASSWORD: admin
       MYSQL_ROOT_PASSWORD: root
     ports:
       - "3306:3306"
