@@ -1,0 +1,59 @@
+.cabecera {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1.5rem;
+  background: var(--color-superficie);
+  border-bottom: 1px solid var(--color-borde);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.marca {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--color-primario-oscuro);
+  text-decoration: none;
+}
+
+.menu {
+  display: flex;
+  gap: 0.25rem;
+  flex: 1;
+  flex-wrap: wrap;
+
+  a {
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    color: var(--color-texto);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--color-fondo);
+    }
+
+    &.activo {
+      background: var(--color-primario-suave);
+      color: var(--color-primario-oscuro);
+      font-weight: 600;
+    }
+  }
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.nombre {
+  color: var(--color-texto-suave);
+}
+
+.contenido {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}

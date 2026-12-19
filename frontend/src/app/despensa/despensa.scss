@@ -1,0 +1,53 @@
+.fila-existencia {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem 1rem;
+  align-items: center;
+}
+
+.principal {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.cantidad {
+  color: var(--color-texto-suave);
+}
+
+.detalles {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.9rem;
+  grid-column: 1;
+}
+
+.ubicacion,
+.notas {
+  color: var(--color-texto-suave);
+}
+
+.notas {
+  font-style: italic;
+}
+
+.acciones-fila {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  gap: 0.5rem;
+}
+
+@media (max-width: 600px) {
+  .fila-existencia {
+    grid-template-columns: 1fr;
+  }
+
+  .acciones-fila {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
