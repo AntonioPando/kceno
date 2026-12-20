@@ -11,8 +11,10 @@ import com.kceno.usuario.UsuarioRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class ExistenciaService {
@@ -63,6 +65,37 @@ public class ExistenciaService {
         Existencia existencia = buscar(usuarioId, id);
         aplicar(usuarioId, existencia, request);
         return ExistenciaResponse.de(existencias.saveAndFlush(existencia));
+    }
+
+    /**
+     * Lo que se busca para sumar una compra a una existencia que ya hay. {@code ubicacionId} y {@code fechaCaducidad}
+     * nulos valen para cualquiera; {@code ubicacionPreferida} solo decide entre varias que coinciden.
+     */
+    public record Coincidencia(Long productoId, Long unidadId, Long ubicacionId, LocalDate fechaCaducidad,
+                               Long ubicacionPreferida) {
+    }
+
+    /**
+     * Suma {@code cantidad} a la existencia sin abrir que coincide, si la hay, y apunta {@code fechaCompra} como su
+     * última compra. Así comprar lo que ya está en la despensa no crea una segunda línea.
+     */
+    @Transactional
+    public Optional<ExistenciaResponse> sumarSiYaHay(Long usuarioId, Coincidencia c, BigDecimal cantidad,
+                                                     LocalDate fechaCompra) {
+        // Una ubicación ajena es un 404, aunque al final no haga falta para sumar.
+        for (Long ubicacionId : new Long[]{c.ubicacionId(), c.ubicacionPreferida()}) {
+            if (ubicacionId != null) {
+                ubicaciones.buscar(usuarioId, ubicacionId);
+            }
+        }
+        return existencias.buscarParaSumar(usuarioId, c.productoId(), c.unidadId(), c.ubicacionId(),
+                        c.fechaCaducidad(), c.ubicacionPreferida())
+                .stream().findFirst()
+                .map(existencia -> {
+                    existencia.setCantidad(existencia.getCantidad().add(cantidad));
+                    existencia.setFechaCompra(fechaCompra);
+                    return ExistenciaResponse.de(existencias.saveAndFlush(existencia));
+                });
     }
 
     @Transactional

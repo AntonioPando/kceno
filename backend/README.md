@@ -154,11 +154,12 @@ Cuerpo de `POST` y `PUT`:
 - Sin `items` pasan todos los marcados como comprados. Si se indican, todos tienen que estar comprados (`400` si no). Si no hay nada comprado, `400`.
 - `ubicacionId` es la ubicación por defecto y cada item puede llevar la suya y su `fechaCaducidad`. Sin ubicación, la existencia queda sin ubicación.
 - La fecha de compra es la de hoy. Un item sin cantidad entra como 1, y uno sin unidad usa la de su producto o, si no tiene, unidades (`ud`).
+- Si ya tienes en la despensa ese producto, en la misma unidad y sin abrir, la cantidad se suma a esa existencia (y su fecha de compra pasa a ser hoy) en lugar de crear otra línea. Solo restringen la búsqueda la ubicación y la caducidad indicadas en el propio item: la `ubicacionId` general es para lo que entra nuevo, aunque si hay varias coincidencias se prefiere la que está en ella, y después la que no tiene caducidad o caduca antes. Otra unidad, otra caducidad, otra ubicación indicada en el item o un envase abierto dan una línea nueva.
 - Un item sin producto pasa por su nombre: se usa el producto que el usuario ve con ese nombre o se crea uno propio, como al añadir a la despensa.
 - Es todo o nada: si algo falla (por ejemplo, una ubicación que no es suya), no se pasa ningún item.
 - Si la lista estaba `ACTIVA` y se queda vacía, pasa a `COMPLETADA`.
 
-La respuesta trae la lista tal como queda y las existencias creadas: `{"lista": {...}, "existencias": [...]}`.
+La respuesta trae la lista tal como queda y las existencias creadas o sumadas: `{"lista": {...}, "existencias": [...]}`.
 
 ## Estructura
 

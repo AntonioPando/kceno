@@ -150,8 +150,7 @@ public class ListaCompraService {
                 throw new PeticionNoValidaException("El item " + item.getId() + " (" + item.getNombre()
                         + ") no está marcado como comprado");
             }
-            Long ubicacionId = elegido.ubicacionId() != null ? elegido.ubicacionId() : ubicacionPorDefecto;
-            creadas.add(existencias.crear(usuarioId, aExistencia(usuarioId, item, ubicacionId, elegido.fechaCaducidad(), hoy)));
+            creadas.add(pasar(usuarioId, item, elegido, ubicacionPorDefecto, hoy));
             pasados.add(item);
         }
 
@@ -163,18 +162,33 @@ public class ListaCompraService {
         return new PasarADespensaResponse(ListaCompraResponse.de(lista), creadas);
     }
 
-    private ExistenciaRequest aExistencia(Long usuarioId, ListaCompraItem item, Long ubicacionId,
-                                          LocalDate fechaCaducidad, LocalDate hoy) {
+    /**
+     * Si ya hay en la despensa una existencia sin abrir del mismo producto y unidad, le suma la cantidad; si no, crea una.
+     * Para buscarla solo cuentan la ubicación y la caducidad indicadas en el propio item: la ubicación por defecto de la
+     * petición es para lo nuevo, aunque entre varias coincidencias se prefiere la que está en ella.
+     */
+    private ExistenciaResponse pasar(Long usuarioId, ListaCompraItem item, PasarADespensaRequest.Item elegido,
+                                     Long ubicacionPorDefecto, LocalDate hoy) {
         Producto producto = item.getProducto() != null ? item.getProducto() : productoPorNombre(usuarioId, item.getNombre());
         UnidadMedida unidad = item.getUnidad() != null ? item.getUnidad()
                 : producto != null && producto.getUnidadDefecto() != null ? producto.getUnidadDefecto()
                 : unidades.findByCodigo(UNIDAD_POR_DEFECTO)
                         .orElseThrow(() -> new IllegalStateException("Falta la unidad " + UNIDAD_POR_DEFECTO));
         BigDecimal cantidad = item.getCantidad() != null ? item.getCantidad() : BigDecimal.ONE;
+        Long ubicacionId = elegido.ubicacionId() != null ? elegido.ubicacionId() : ubicacionPorDefecto;
+
+        if (producto != null) {
+            var coincidencia = new ExistenciaService.Coincidencia(producto.getId(), unidad.getId(),
+                    elegido.ubicacionId(), elegido.fechaCaducidad(), ubicacionPorDefecto);
+            var sumada = existencias.sumarSiYaHay(usuarioId, coincidencia, cantidad, hoy);
+            if (sumada.isPresent()) {
+                return sumada.get();
+            }
+        }
         // Sin producto se pasa el nombre y la despensa crea un producto propio con él.
-        return new ExistenciaRequest(producto == null ? null : producto.getId(),
+        return existencias.crear(usuarioId, new ExistenciaRequest(producto == null ? null : producto.getId(),
                 producto == null ? item.getNombre() : null, null, cantidad, unidad.getId(), ubicacionId,
-                fechaCaducidad, hoy, false, null);
+                elegido.fechaCaducidad(), hoy, false, null));
     }
 
     // ---------- Auxiliares ----------
