@@ -32,4 +32,28 @@ public interface ExistenciaRepository extends JpaRepository<Existencia, Long> {
                             @Param("texto") String texto);
 
     Optional<Existencia> findByIdAndUsuarioId(Long id, Long usuarioId);
+
+    /**
+     * Existencias sin abrir del mismo producto y unidad a las que se puede sumar lo comprado. Una ubicación o una fecha
+     * de caducidad nulas no restringen. Primero las que están en {@code ubicacionPreferida}, después las que no tienen
+     * fecha de caducidad y luego las que caducan antes.
+     */
+    @Query("""
+            select e from Existencia e
+            left join e.ubicacion u
+            where e.usuario.id = :usuarioId
+              and e.producto.id = :productoId
+              and e.unidad.id = :unidadId
+              and e.abierto = false
+              and (:ubicacionId is null or u.id = :ubicacionId)
+              and (:fechaCaducidad is null or e.fechaCaducidad = :fechaCaducidad)
+            order by case when :ubicacionPreferida is not null and u.id = :ubicacionPreferida then 0 else 1 end,
+                     e.fechaCaducidad asc nulls first, e.id asc
+            """)
+    List<Existencia> buscarParaSumar(@Param("usuarioId") Long usuarioId,
+                                     @Param("productoId") Long productoId,
+                                     @Param("unidadId") Long unidadId,
+                                     @Param("ubicacionId") Long ubicacionId,
+                                     @Param("fechaCaducidad") LocalDate fechaCaducidad,
+                                     @Param("ubicacionPreferida") Long ubicacionPreferida);
 }

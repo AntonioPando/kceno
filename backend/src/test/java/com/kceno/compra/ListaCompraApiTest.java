@@ -244,6 +244,71 @@ class ListaCompraApiTest {
         org.assertj.core.api.Assertions.assertThat(propios).hasSize(1);
     }
 
+    private Integer comprar(String itemJson) throws Exception {
+        Integer lista = nuevaLista("Compra " + UUID.randomUUID());
+        Integer item = anadir(lista, itemJson);
+        hacer(put("/api/listas-compra/" + lista + "/items/" + item + "/comprado"), "{\"comprado\": true}");
+        return lista;
+    }
+
+    @Test
+    void loQueYaEstaEnLaDespensaSeSumaEnLugarDeDuplicarse() throws Exception {
+        Integer nevera = ubicacion("NEVERA");
+        Integer despensa = ubicacion("DESPENSA");
+        Integer litros = unidad("l");
+        Integer leche = idDe(hacer(post("/api/existencias"), """
+                {"nombreProducto": "Leche", "cantidad": 2, "unidadId": %d, "ubicacionId": %d,
+                 "fechaCaducidad": "2027-01-10"}
+                """.formatted(litros, nevera)));
+
+        // Como hace el front: ubicación general Despensa y nada indicado en el item. Se suma a la de la nevera.
+        Integer lista = comprar("{\"nombre\": \"leche\", \"cantidad\": 6, \"unidadId\": %d}".formatted(litros));
+        String item = JsonPath.read(hacer(get("/api/listas-compra/" + lista), null).andReturn().getResponse()
+                .getContentAsString(), "$.items[0].id").toString();
+        hacer(post("/api/listas-compra/" + lista + "/pasar-a-despensa"), """
+                {"ubicacionId": %d, "items": [{"itemId": %s}]}
+                """.formatted(despensa, item))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.existencias[0].id").value(leche))
+                .andExpect(jsonPath("$.existencias[0].cantidad").value(8))
+                .andExpect(jsonPath("$.existencias[0].ubicacion.id").value(nevera))
+                .andExpect(jsonPath("$.existencias[0].fechaCaducidad").value("2027-01-10"))
+                .andExpect(jsonPath("$.existencias[0].fechaCompra").value(LocalDate.now().toString()));
+        hacer(get("/api/existencias"), null).andExpect(jsonPath("$", hasSize(1)));
+
+        // Otra caducidad, otra ubicación indicada en el item u otra unidad son otra línea.
+        lista = comprar("{\"nombre\": \"Leche\", \"cantidad\": 1, \"unidadId\": %d}".formatted(litros));
+        hacer(post("/api/listas-compra/" + lista + "/pasar-a-despensa"), """
+                {"items": [{"itemId": %s, "fechaCaducidad": "2027-02-01"}]}
+                """.formatted(JsonPath.read(hacer(get("/api/listas-compra/" + lista), null).andReturn().getResponse()
+                .getContentAsString(), "$.items[0].id").toString()))
+                .andExpect(jsonPath("$.existencias[0].id", not(leche)));
+        lista = comprar("{\"nombre\": \"Leche\", \"cantidad\": 1, \"unidadId\": %d}".formatted(litros));
+        hacer(post("/api/listas-compra/" + lista + "/pasar-a-despensa"), """
+                {"items": [{"itemId": %s, "ubicacionId": %d}]}
+                """.formatted(JsonPath.read(hacer(get("/api/listas-compra/" + lista), null).andReturn().getResponse()
+                .getContentAsString(), "$.items[0].id").toString(), despensa))
+                .andExpect(jsonPath("$.existencias[0].ubicacion.id").value(despensa))
+                .andExpect(jsonPath("$.existencias[0].cantidad").value(1));
+        lista = comprar("{\"nombre\": \"Leche\", \"cantidad\": 500, \"unidadId\": %d}".formatted(unidad("ml")));
+        hacer(post("/api/listas-compra/" + lista + "/pasar-a-despensa"), null)
+                .andExpect(jsonPath("$.existencias[0].unidad.codigo").value("ml"));
+        hacer(get("/api/existencias"), null).andExpect(jsonPath("$", hasSize(4)));
+
+        // Un envase abierto no absorbe lo nuevo; sin él, se suma al que coincide.
+        hacer(put("/api/existencias/" + leche), """
+                {"nombreProducto": "Leche", "cantidad": 8, "unidadId": %d, "ubicacionId": %d,
+                 "fechaCaducidad": "2027-01-10", "abierto": true}
+                """.formatted(litros, nevera));
+        lista = comprar("{\"nombre\": \"Leche\", \"cantidad\": 3, \"unidadId\": %d}".formatted(litros));
+        hacer(post("/api/listas-compra/" + lista + "/pasar-a-despensa"), """
+                {"ubicacionId": %d}
+                """.formatted(nevera))
+                .andExpect(jsonPath("$.existencias[0].id", not(leche)));
+        hacer(get("/api/existencias/" + leche), null).andExpect(jsonPath("$.cantidad").value(8));
+        hacer(get("/api/existencias"), null).andExpect(jsonPath("$", hasSize(4)));
+    }
+
     @Test
     void siFallaUnItemNoSePasaNinguno() throws Exception {
         Integer lista = nuevaLista("Súper");
