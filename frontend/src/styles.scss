@@ -7,13 +7,18 @@
   --color-texto: #23231f;
   --color-texto-suave: #6b6a62;
   --color-primario: #2f8f4e;
+  /* Fondo de los botones principales al pasar el ratón. */
+  --color-primario-hover: #1f6b38;
+  /* Verde para texto y enlaces sobre el fondo de la página. */
   --color-primario-oscuro: #1f6b38;
   --color-primario-suave: #e3f2e7;
   --color-peligro: #c0392b;
   --color-peligro-suave: #fbe9e7;
   --color-aviso: #b26a00;
   --color-aviso-suave: #fff4e0;
+  --color-info: #285a8c;
   --color-info-suave: #e8f1fb;
+  --color-velo: rgb(0 0 0 / 35%);
   --radio: 10px;
   --sombra: 0 1px 2px rgb(0 0 0 / 6%);
 
@@ -26,6 +31,40 @@
     sans-serif;
   color: var(--color-texto);
   background: var(--color-fondo);
+}
+
+/* Tema oscuro: se elige a mano (data-tema="oscuro") o sigue al sistema si no se ha elegido nada. */
+
+@mixin tema-oscuro {
+  --color-fondo: #151614;
+  --color-superficie: #1f201d;
+  --color-borde: #363832;
+  --color-texto: #e9e7e0;
+  --color-texto-suave: #a4a299;
+  --color-primario: #2f8f4e;
+  --color-primario-hover: #3ba35e;
+  --color-primario-oscuro: #7fd39a;
+  --color-primario-suave: #1c3324;
+  --color-peligro: #f08072;
+  --color-peligro-suave: #3c1f1b;
+  --color-aviso: #f2b552;
+  --color-aviso-suave: #3a2c12;
+  --color-info: #93bfea;
+  --color-info-suave: #1a2938;
+  --color-velo: rgb(0 0 0 / 60%);
+  --sombra: 0 1px 2px rgb(0 0 0 / 40%);
+
+  color-scheme: dark;
+}
+
+:root[data-tema='oscuro'] {
+  @include tema-oscuro;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    @include tema-oscuro;
+  }
 }
 
 * {
@@ -104,7 +143,8 @@ input[type='checkbox'] {
   white-space: nowrap;
 
   &:hover:not(:disabled) {
-    background: var(--color-primario-oscuro);
+    background: var(--color-primario-hover);
+    border-color: var(--color-primario-hover);
   }
 
   &:disabled {
@@ -394,7 +434,7 @@ input[type='checkbox'] {
 
 .etiqueta-estado-completada {
   background: var(--color-info-suave);
-  color: #285a8c;
+  color: var(--color-info);
 }
 
 /* Pestañas */
@@ -483,7 +523,7 @@ input[type='checkbox'] {
 .fondo-dialogo {
   position: fixed;
   inset: 0;
-  background: rgb(0 0 0 / 35%);
+  background: var(--color-velo);
   display: flex;
   align-items: flex-start;
   justify-content: center;
