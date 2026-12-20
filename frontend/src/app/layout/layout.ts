@@ -8,7 +8,7 @@ import { SesionService } from '../core/sesion.service';
   imports: [RouterOutlet, RouterLink, RouterLinkActive, SelectorTema],
   template: `
     <header class="cabecera">
-      <a class="marca" routerLink="/despensa">🥕 Kceno</a>
+      <a class="marca" routerLink="/despensa">Kceno</a>
       <nav class="menu" aria-label="Secciones">
         <a routerLink="/despensa" routerLinkActive="activo">Despensa</a>
         <a routerLink="/listas" routerLinkActive="activo">Listas de la compra</a>

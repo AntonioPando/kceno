@@ -10,7 +10,7 @@ import { SesionService } from '../core/sesion.service';
   template: `
     <div class="pagina-auth">
       <form class="tarjeta tarjeta-auth" [formGroup]="form" (ngSubmit)="registrar()" novalidate>
-        <h1>🥕 Kceno</h1>
+        <h1>Kceno</h1>
         <p class="subtitulo">Crea tu cuenta para organizar la despensa</p>
 
         @if (error()) {

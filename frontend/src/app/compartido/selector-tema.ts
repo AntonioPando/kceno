@@ -6,10 +6,7 @@ import { Tema, TemaService } from '../core/tema.service';
   selector: 'app-selector-tema',
   template: `
     <label class="selector-tema">
-      <span aria-hidden="true">{{
-        tema.tema() === 'oscuro' ? '🌙' : tema.tema() === 'claro' ? '☀️' : '🖥️'
-      }}</span>
-      <span class="solo-lectores">Tema</span>
+      <span class="rotulo">Tema</span>
       <select [value]="tema.tema()" (change)="elegir($event)">
         <option value="sistema">Sistema</option>
         <option value="claro">Claro</option>
@@ -24,9 +21,16 @@ import { Tema, TemaService } from '../core/tema.service';
       gap: 0.35rem;
     }
 
+    .rotulo {
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
     select {
-      padding: 0.3rem 0.5rem;
+      padding: 0.2rem 0.6rem;
       font-size: 0.875rem;
+      border-radius: 999px;
+      color: var(--color-texto);
     }
   `,
 })
