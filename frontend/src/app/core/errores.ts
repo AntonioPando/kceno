@@ -24,6 +24,13 @@ export function mensajeDeError(
   if (cuerpo && typeof cuerpo === 'object' && typeof cuerpo.detail === 'string' && cuerpo.detail) {
     return cuerpo.detail;
   }
+  if (error.status === 404) {
+    // Un 404 sin `detail` no viene de la API de Kceno sino de Spring: la ruta no existe en el backend arrancado.
+    return 'El servidor no reconoce esta operación (404). Comprueba que el backend está actualizado y reinícialo.';
+  }
+  if (error.status >= 500) {
+    return 'El servidor ha tenido un error. Revisa el log del backend.';
+  }
   return porDefecto;
 }
 
