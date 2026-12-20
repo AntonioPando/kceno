@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Solo para la versión de depuración (la que se instala con Run desde Android Studio):
+  permite llamar por http al backend que corre en el PC. La versión de Google Play no lo permite.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>
