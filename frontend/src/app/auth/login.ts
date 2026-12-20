@@ -10,7 +10,7 @@ import { SesionService } from '../core/sesion.service';
   template: `
     <div class="pagina-auth">
       <form class="tarjeta tarjeta-auth" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
-        <h1>🥕 Kceno</h1>
+        <h1>Kceno</h1>
         <p class="subtitulo">Inicia sesión para ver tu despensa</p>
 
         @if (caducada()) {
