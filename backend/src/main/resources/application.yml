@@ -25,4 +25,5 @@ kceno:
     secret: ${KCENO_JWT_SECRET:cambia-esta-clave-en-produccion-0123456789}
     duracion: ${KCENO_JWT_DURACION:24h}
   cors:
-    origenes-permitidos: ${KCENO_CORS_ORIGENES:http://localhost:4200}
+    # https://localhost es el origen de la app Android (Capacitor).
+    origenes-permitidos: ${KCENO_CORS_ORIGENES:http://localhost:4200,https://localhost}
