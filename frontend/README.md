@@ -12,7 +12,7 @@ npm install
 npm start            # http://localhost:4200
 ```
 
-La URL de la API está en `src/environments/environment.ts`. El backend ya permite CORS desde `http://localhost:4200` (`KCENO_CORS_ORIGENES`).
+La URL de la API está en `src/environments/environment.ts`. El backend ya permite CORS desde `http://localhost:4200` y desde la app Android (`KCENO_CORS_ORIGENES`).
 
 ## Comandos
 
@@ -21,6 +21,20 @@ La URL de la API está en `src/environments/environment.ts`. El backend ya permi
 | `npm start` | Servidor de desarrollo con recarga en caliente |
 | `npm run build` | Compilación de producción en `dist/frontend` |
 | `npm test -- --watch=false` | Pruebas unitarias con Vitest |
+| `npm run android` | Compila para Android, copia el resultado a `android/` y abre Android Studio |
+
+## App Android
+
+La misma app se empaqueta para Android con [Capacitor](https://capacitorjs.com). La web no cambia: `npm start` y `npm run build` siguen igual, y la carpeta `android/` es un proyecto de Android Studio que envuelve el resultado de `npm run build:android`.
+
+### Probar en tu móvil con el backend en tu PC
+
+1. **IP del PC.** En Windows, `ipconfig` y apunta la "Dirección IPv4" de tu wifi (algo como `192.168.1.35`). Ponla en `src/environments/environment.android.ts`.
+2. **Backend.** Arráncalo como siempre (`./mvnw spring-boot:run`). La primera vez Windows puede preguntar por el firewall para Java: permite las redes privadas. Comprueba desde el navegador del móvil que abre `http://TU-IP:8080/api/ubicaciones` (debe dar un `401`, eso es que llega).
+3. **Móvil.** Ajustes → Información del teléfono → pulsa 7 veces en "Número de compilación" para activar las opciones de desarrollador, y dentro activa "Depuración USB". Conéctalo al PC por USB y acepta el aviso.
+4. **App.** `npm run android`. Se abre Android Studio; espera a que termine de sincronizar Gradle, elige tu móvil arriba y pulsa ▶ Run.
+
+El móvil y el PC tienen que estar en la misma wifi. Cada vez que cambies el front, vuelve a lanzar `npm run android` (o `npm run build:android && npx cap sync android` con Android Studio ya abierto) y pulsa Run otra vez.
 
 ## Pantallas
 

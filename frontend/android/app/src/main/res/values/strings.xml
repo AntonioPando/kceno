@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kceno</string>
+    <string name="title_activity_main">Kceno</string>
+    <string name="package_name">com.kceno.app</string>
+    <string name="custom_url_scheme">com.kceno.app</string>
+</resources>

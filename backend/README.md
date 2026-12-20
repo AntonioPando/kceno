@@ -20,7 +20,7 @@ Al arrancar, Flyway crea las tablas con `src/main/resources/db/migration/V1__esq
 | `KCENO_DB_USER` / `KCENO_DB_PASSWORD` | `kceno` / `kceno` | Credenciales de MySQL |
 | `KCENO_JWT_SECRET` | clave de desarrollo | Clave HMAC de los tokens, mínimo 32 caracteres. Cámbiala fuera de local |
 | `KCENO_JWT_DURACION` | `24h` | Validez de un token |
-| `KCENO_CORS_ORIGENES` | `http://localhost:4200` | Orígenes del front de Angular, separados por comas |
+| `KCENO_CORS_ORIGENES` | `http://localhost:4200,https://localhost` | Orígenes del front de Angular y de la app Android, separados por comas |
 
 ## Autenticación
 
